@@ -1,0 +1,12 @@
+{
+  "name": "cuca-app-demo",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node demos/stock.mjs",
+    "build": "node demos/stock.mjs --build"
+  }
+}
