@@ -6,13 +6,13 @@ Un producto llega al mínimo de stock y lleva una semana sin venderse. ¿Qué av
 
 CUCA App distingue dos decisiones del comercio. Una es cuánto comprar. La otra es qué productos revisar porque dejaron de venderse. Seguí cómo cambian los avisos al recibir mercadería.
 
-[**Video de 20 segundos**](https://github.com/ifalliancegroup-a11y/cuca-app-demo/raw/refs/heads/main/media/demo.mp4)　 ·　 [**Descargar demo**](https://github.com/ifalliancegroup-a11y/cuca-app-demo/archive/refs/heads/main.zip)　 ·　 [Código de la prueba](demos/stock.mjs)
+[**Abrir demo interactiva**](https://ifalliancegroup-a11y.github.io/cuca-app-demo/)　 ·　 [Video de 20 segundos](https://ifalliancegroup-a11y.github.io/cuca-app-demo/media/demo.mp4)　 ·　 [**Descargar demo**](https://github.com/ifalliancegroup-a11y/cuca-app-demo/archive/refs/heads/main.zip)　 ·　 [Código de la prueba](demos/stock.mjs)
 
 ![CUCA App · Alertas después de la reposición](media/paso-3.png)
 
 ### Probar sin instalar nada
 
-Descargá el ZIP, descomprimilo y abrí **index.html** en el navegador. Avanzá con el botón de la derecha o volvé al paso anterior para comparar. La interfaz recorre cuatro estados calculados por el código de la muestra. Funciona sin conexión.
+[Abrí la demo en tu navegador](https://ifalliancegroup-a11y.github.io/cuca-app-demo/). Para usarla sin conexión, descargá el ZIP, descomprimilo y abrí **index.html**. Avanzá con el botón de la derecha o volvé al paso anterior para comparar. La interfaz recorre cuatro estados calculados por el código de la muestra.
 
 | Captura | Acción | Resultado |
 |---|---|---|
