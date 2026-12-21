@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CUCA App · IF Consultoria</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#12233a;font:16px 'Segoe UI',sans-serif;--ink:#006553;--light:#d9f2e9}
+header{background:#102338;color:white}header div,main{margin:auto;width:min(1100px,91%)}header div,footer,section,.line{display:flex;align-items:center;justify-content:space-between;gap:14px}header div{height:74px}header b{font-size:23px;letter-spacing:-.7px}header i{display:inline-block;background:#6fe1bd;width:13px;height:17px;border-radius:3px;transform:skew(-17deg);margin-right:10px}
+small,em{font:600 12px 'Segoe UI',sans-serif;letter-spacing:1.5px}header small{color:#ced9e3}
+main{padding:34px 0}em{color:var(--ink)}h1{font-size:36px;letter-spacing:-1.3px;margin:6px 0 21px}section{align-items:stretch}article,aside{background:white;border:1px solid #dce2e8;border-radius:17px;padding:26px}article{flex:1.55}aside{flex:1}label{display:block;color:#526379;font-size:14px}strong{display:block;font-size:38px;letter-spacing:-1.2px;padding-top:3px}section:first-of-type article{padding:19px 24px}section:first-of-type article:first-child{background:var(--ink);color:white;border-color:transparent}article:first-child label{color:inherit}section+section{margin-top:18px}h2{font-size:19px;margin:0 0 16px;letter-spacing:-.35px}.line{padding:14px 0;border-top:1px solid #e5ebef}.line b{font-variant-numeric:tabular-nums}.line span{color:#43556a}aside{background:var(--light);border-color:transparent}aside h2{font-size:22px;margin:8px 0}p{line-height:1.53;margin:0;color:#30445b}footer{margin-top:24px}button{border:1px solid #ccd5df;background:white;color:#15293b;border-radius:10px;padding:13px 20px;font:600 16px 'Segoe UI',sans-serif;cursor:pointer}button:last-child{background:var(--ink);color:white;border-color:transparent}button:hover{filter:brightness(.91)}nav{display:flex;gap:6px;margin:16px 0 0}nav i{width:32px;height:5px;border-radius:4px;background:#ffffff}nav .on{background:var(--ink)}footer span{color:#516276;font-size:14px}
+@media(max-width:750px){section{flex-wrap:wrap}article,aside{flex:1 1 100%;padding:18px}header small,footer span{display:none}h1{font-size:28px}strong{font-size:28px}button{font-size:14px;padding:12px}header b{font-size:20px}}
+</style>
+<header><div><b><i></i>CUCA App</b><small>IF CONSULTORIA　 /　 DEMO INTERACTIVA</small></div></header>
+<main><em>INVENTARIO　 /　 ALERTAS POR PRODUCTO</em><h1>Control de stock y rotación</h1>
+<div id="panel" aria-live="polite"></div>
+<footer><button id="back">← Anterior</button><span>Datos ficticios · Abril 2026</span><button id="next"></button></footer></main>
+<script>
+const steps = [{"title":"Se alcanzó el mínimo","note":"Ingresaron 10 unidades y se vendieron 7. Al quedar exactamente 3, se activa la alerta de reposición.","action":"Avanzar un día","cards":[["Existencias","3 unidades"],["Alerta de stock bajo","Activa"],["Alerta sin rotación","Inactiva"]],"rows":[["Fecha de consulta","16 de abril"],["Última venta","10 de abril"],["Stock mínimo","3 unidades"],["Plazo sin ventas","7 días"]]},{"title":"Dos alertas activas","note":"Pasaron siete días desde la última venta. El stock sigue bajo y el producto tampoco tiene rotación.","action":"Reponer 5 unidades","cards":[["Existencias","3 unidades"],["Alerta de stock bajo","Activa"],["Alerta sin rotación","Activa"]],"rows":[["Fecha de consulta","17 de abril"],["Última venta","10 de abril"],["Stock mínimo","3 unidades"],["Plazo sin ventas","7 días"]]},{"title":"La reposición resolvió una alerta","note":"Ahora hay 8 unidades. La última venta sigue siendo la del día 10, por eso continúa el aviso de falta de rotación.","action":"Desactivar alertas","cards":[["Existencias","8 unidades"],["Alerta de stock bajo","Inactiva"],["Alerta sin rotación","Activa"]],"rows":[["Fecha de consulta","18 de abril"],["Última venta","10 de abril"],["Stock mínimo","3 unidades"],["Plazo sin ventas","7 días"]]},{"title":"Control por producto","note":"Los dos umbrales quedaron deshabilitados. El inventario conserva sus 8 unidades y la última venta no cambia.","action":"Reiniciar","cards":[["Existencias","8 unidades"],["Alerta de stock bajo","Desactivada"],["Alerta sin rotación","Desactivada"]],"rows":[["Fecha de consulta","19 de abril"],["Última venta","10 de abril"],["Stock mínimo","Desactivado"],["Plazo sin ventas","Desactivado"]]}];
+let current=0;
+const $=id=>document.getElementById(id);
+function show(){
+  const {cards, rows, title, note, action}=steps[current];
+  $('panel').innerHTML='<section>'+cards.map(([k,v])=>'<article><label>'+k+'</label><strong>'+v+'</strong></article>').join('')+'</section>'+
+    '<section><article><h2>Queso de ejemplo · SKU 001</h2>'+rows.map(([k,v])=>'<div class="line"><span>'+k+'</span><b>'+v+'</b></div>').join('')+
+    '</article><aside><em>PASO 0'+(current+1)+'　/　04</em><h2>'+title+'</h2><p>'+note+'</p><nav>'+steps.map((_,i)=>'<i class="'+(i<=current?'on':'')+'"></i>').join('')+'</nav></aside></section>';
+  $('next').textContent=action+' →';
+  $('back').disabled=current===0;
+  $('back').style.opacity=current===0?.45:1;
+}
+$('next').onclick=()=>{current=(current+1)%steps.length;show()};
+$('back').onclick=()=>{current=Math.max(current-1,0);show()};
+show();
+</script></html>

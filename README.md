@@ -1,61 +1,76 @@
-# CUCA App · Inventario para comercios
+# CUCA App · Gestión comercial para el mostrador
 
-**IF Consultoria**　 /　 SQL · SQLite en memoria　 /　 Datos ficticios
+**IF Consultoria**　/　Punto de venta · Inventario · Tesorería · Auditoría
 
-Un producto llega al mínimo de stock y lleva una semana sin venderse. ¿Qué aviso debería desaparecer al reponerlo?
+¿Qué pasa si el cajero cobra, la pantalla deja de responder y vuelve a tocar el botón? Para el comercio, el resultado tiene que ser **un ticket, una salida de mercadería y un solo ingreso de efectivo**.
 
-CUCA App distingue dos decisiones del comercio. Una es cuánto comprar. La otra es qué productos revisar porque dejaron de venderse. Seguí cómo cambian los avisos al recibir mercadería.
+Desarrollé CUCA para conectar la atención en el mostrador con el control del negocio. El comercio puede operar en una computadora local, seguir los movimientos que explican el saldo y revisar las diferencias al final del turno.
 
-[**Abrir demo interactiva**](https://ifalliancegroup-a11y.github.io/cuca-app-demo/)　 ·　 [Video de 20 segundos](https://ifalliancegroup-a11y.github.io/cuca-app-demo/media/demo.mp4)　 ·　 [**Descargar demo**](https://github.com/ifalliancegroup-a11y/cuca-app-demo/archive/refs/heads/main.zip)　 ·　 [Código de la prueba](demos/stock.mjs)
+[**Probar un turno en vivo**](https://ifalliancegroup-a11y.github.io/cuca-app-demo/)　·　[Video de 40 segundos](https://ifalliancegroup-a11y.github.io/cuca-app-demo/media/recorrido.mp4)　·　[Ingeniería](ingenieria.md)　·　[Pruebas](#ejecutar-y-verificar)
 
-![CUCA App · Alertas después de la reposición](media/paso-3.png)
+![CUCA · Venta registrada y opción para reintentar el cobro](media/vista-2.png)
 
-### Probar sin instalar nada
+## Probá un turno de principio a fin
 
-[Abrí la demo en tu navegador](https://ifalliancegroup-a11y.github.io/cuca-app-demo/). Para usarla sin conexión, descargá el ZIP, descomprimilo y abrí **index.html**. Avanzá con el botón de la derecha o volvé al paso anterior para comparar. La interfaz recorre cuatro estados calculados por el código de la muestra.
+Empezás con $20.000 en caja y 10 unidades de un artículo de $3.500. Usá los valores sugeridos o cambiá las cantidades para comprobar las reglas.
 
-| Captura | Acción | Resultado |
+| Pantalla | Decisión | Qué podés comprobar |
 |---|---|---|
-| [01](media/paso-1.png) | Vender 7 de las 10 unidades | Quedan 3, justo en el mínimo. |
-| [02](media/paso-2.png) | Llegar al séptimo día sin ventas | Se activan los dos avisos. |
-| [03](media/paso-3.png) | Reponer 5 unidades | Hay 8 disponibles y continúa la alerta por inactividad. |
-| [04](media/paso-4.png) | Desactivar ambos umbrales | Se retiran los avisos y se conservan las existencias. |
+| [01 · Caja](media/vista-1.png) | Vendé 7 unidades | El ticket suma $24.500 y el efectivo llega a $44.500. |
+| [02 · Reintento](media/vista-2.png) | Volvé a cobrar el mismo ticket | El efectivo sigue en $44.500. |
+| [03 · Inventario](media/vista-3.png) | Revisá el mínimo de 3 y recibí 5 | Quedan 8 unidades. La recepción por sí sola no mueve efectivo. |
+| [04 · Devolución](media/vista-4.png) | Reintegrá una unidad | Hay 9 unidades disponibles. El ticket original se conserva y la venta neta queda en $21.000. |
+| [05 · Gastos](media/vista-5.png) | Pagá $2.000 de flete | Baja la caja y se mantiene la venta neta. |
+| [06 · Arqueo](media/vista-6.png) | Compará el conteo con el saldo | $20.000 + $24.500 − $3.500 − $2.000 = **$39.000**. |
+| [07 · Diferencia](media/vista-7.png) | Intentá cerrar con $38.000 | La demo mantiene abierto el turno. |
+| [08 · Libro diario](media/vista-8.png) | Cerrá con $39.000 | Revisá la secuencia y comprobá que el reintento no generó otra venta. |
 
-## Arquitectura de la demostración
+![CUCA · Movimientos que explican el cierre](media/vista-8.png)
 
-```mermaid
-flowchart TD
-  A["Movimientos"] --> B["Sumar unidades por producto"]
-  C["Ventas"] --> D["Buscar última venta"]
-  D --> E["Calcular días sin ventas"]
-  F["Catálogo y umbrales"] --> G{"¿Stock bajo?"}
-  F --> H{"¿Sin rotación?"}
-  B --> G
-  E --> H
-  G --> I["Vista de alertas"]
-  H --> I
-```
+## Qué abarca la aplicación completa
 
-La [consulta de inventario](demos/stock.sql) agrupa movimientos y ventas por separado antes de unirlos al catálogo. Así evita multiplicar cantidades al cruzar varias ventas con varios movimientos. Si falta una venta, toma la fecha configurada para evaluar inactividad. Un umbral nulo desactiva su alerta.
+| Área | Trabajo que resuelve en el comercio | Evidencia pública |
+|---|---|---|
+| Catálogo y lectura | Identificación por código, artículos de peso variable y venta genérica | [Diseño del mostrador](ingenieria.md#mostrador) |
+| Punto de venta | Cobro, pagos parciales, impresión térmica y reimpresión del comprobante interno | Simulación de venta en efectivo y reintento |
+| Mercadería | Ingreso de varios artículos, costo opcional, ajustes y alertas por mínimo o inactividad | [Consulta SQL](demos/stock.sql) y [cuatro escenarios](caso-tecnico.md) |
+| Correcciones | Devoluciones parciales y trazabilidad de operaciones anteriores | Reintegro con control del remanente |
+| Tesorería | Turnos, egresos, registro de gastos y diferencias justificadas | Flete, arqueo y cierre con coincidencia exacta |
+| Administración | Permisos de usuario, libro diario, informes PDF, estadísticas y exportación | Historial de la sesión y [modelo de datos](ingenieria.md#registros) |
+| Continuidad | Respaldo local, copias por turno y recuperación desde copia externa cifrada | [Estrategia de recuperación](ingenieria.md#continuidad) |
 
-El programa de prueba carga un esquema mínimo en SQLite en memoria. Verifica el límite inclusivo de stock, el día exacto de inactividad, la reposición y la desactivación de umbrales. La base desaparece al finalizar.
+## Cómo está construido
 
-### Reproducir los resultados
+El sistema usa **Python y SQLite** en Windows, con una interfaz local en HTML, CSS y JavaScript. Mantener los datos en el comercio permite registrar ventas sin depender de internet. El diseño contempla la pérdida de respuesta al cobrar, la corrección de un ticket después del cierre y la restauración de datos.
 
-Con Node.js 24 y npm, desde la carpeta descomprimida y sin instalar dependencias externas:
+[Arquitectura, secuencia de cobro y fallos](ingenieria.md) · [Caso SQL explicado](caso-tecnico.md) · [Abrir laboratorio de alertas](https://ifalliancegroup-a11y.github.io/cuca-app-demo/detalle.html)
+
+### Una segunda prueba para evaluar el código
+
+Un producto lleva siete días sin venderse. Si hoy recibís cinco unidades, ¿deberían desaparecer las dos alertas? La [consulta de SQLite](demos/stock.sql) obtiene el stock de los movimientos y la última venta de otra tabla. La reposición resuelve el faltante. La fecha de la última venta sigue igual.
+
+![CUCA · Reposición con inactividad pendiente](media/paso-3.png)
+
+El [programa de prueba](demos/stock.mjs) ejecuta la consulta sobre datos ficticios en memoria. El [motor interactivo](motor.js) cubre una venta por turno en pesos enteros, con [seis pruebas propias](motor.test.mjs). Esta simplificación permite aislar los efectos de cada acción. El sistema completo admite más operaciones y controles de cierre.
+
+## Ejecutar y verificar
+
+[Descargá el proyecto](https://github.com/ifalliancegroup-a11y/cuca-app-demo/archive/refs/heads/main.zip), descomprimilo y abrí `index.html`. Funciona sin cuenta. Los cambios quedan en memoria hasta reiniciar el caso o recargar la página.
+
+Para reproducir los cálculos con Node.js 24 y npm, sin instalar paquetes externos, ejecutá desde la carpeta del proyecto
 
 ```sh
 npm test
 npm run build
 ```
 
-El primer comando ejecuta las pruebas. El segundo vuelve a calcular los cuatro escenarios y genera `index.html` desde [la plantilla](plantilla.html). Para ensayar otros valores, ajustá los datos y las expectativas en [el programa de demostración](demos/stock.mjs).
+El primer comando ejecuta los casos y las pruebas de la muestra. El segundo regenera `detalle.html` con los cuatro estados del laboratorio. La [interfaz interactiva](interfaz.js) se ejecuta directamente en el navegador. [Ver ejecuciones de GitHub Actions](https://github.com/ifalliancegroup-a11y/cuca-app-demo/actions/workflows/tests.yml).
 
-### Alcance y contacto
+Las pantallas y el video se prepararon para esta demostración con datos ficticios. El código publicado incluye una selección del sistema y un simulador independiente. La aplicación completa, sus integraciones y los datos de operación permanecen privados.
 
-La muestra incluye código seleccionado del sistema y una interfaz creada para explicar sus reglas. Las capturas y el video corresponden a esa interfaz. La aplicación completa, las integraciones y los datos operativos permanecen privados.
+---
 
 **Juan Ignacio Barreiro** · Cofundador y desarrollador de software en IF Consultoria  
-[Contame qué proceso querés mejorar](https://www.linkedin.com/in/juan-ignacio-barreiro-835a9144a/) · [Ver también Galleguitas](https://github.com/ifalliancegroup-a11y/galleguitas-demo)
+[Contame cómo cerrás la caja de tu comercio](https://www.linkedin.com/in/juan-ignacio-barreiro-835a9144a/) · [Ver también Galleguitas](https://github.com/ifalliancegroup-a11y/galleguitas-demo)
 
 © 2026 IF Consultoria. Muestra para evaluación profesional. Todos los derechos reservados.

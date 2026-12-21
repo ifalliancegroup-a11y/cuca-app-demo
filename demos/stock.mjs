@@ -51,5 +51,5 @@ const steps = [
 });
 if (process.argv.includes('--build')) {
   const template=readFileSync(new URL('../plantilla.html',import.meta.url),'utf8');
-  writeFileSync(new URL('../index.html',import.meta.url), template.replace('PAYLOAD',()=>JSON.stringify(steps)));
+  writeFileSync(new URL('../detalle.html',import.meta.url), template.replace('PAYLOAD',()=>JSON.stringify(steps)));
 }

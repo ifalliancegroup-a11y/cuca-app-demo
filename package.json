@@ -6,7 +6,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node demos/stock.mjs",
+    "test": "node demos/stock.mjs && node --test motor.test.mjs",
     "build": "node demos/stock.mjs --build"
   }
 }
